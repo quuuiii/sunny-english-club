@@ -119,8 +119,12 @@ const qaRows2=[["thing", "ball", "What is this?", "This is a ball.", "⚽", ["is
 const qaItems2=qaRows2.map(r=>{const it=[r[2],'',r[4],r[3]];it.grp=r[0];it.short=r[1];it.qr=r[5];it.ar=r[6];return it});
 const qaLesson2={id:'what-q2',kind:'qa',name:'What? 2',sub:'More Things & Actions',icon:'🗨️',sentences:qaItems2.map(i=>i[3]),items:qaItems2};
 qaItems2.forEach(i=>{scenes[i[3]]=i[2]});
+const qaRows3=[["place", "restaurant", "Where is the boy?", "He is in the restaurant.", "👦🍽️", ["is", "boy"], ["he", "is"]], ["place", "hospital", "Where are the doctors?", "They are in the hospital.", "🧑‍⚕️🏥", ["are", "doctors"], ["they", "are"]], ["place", "school", "Where is my sister?", "She is at school.", "👧🏫", ["is", "sister"], ["she", "is"]], ["place", "park", "Where are the children?", "They are at the park.", "🧒🧒🌳", ["are", "children"], ["they", "are"]], ["place", "box", "Where are the cats?", "They are in the box.", "🐱🐱📦", ["are", "cats"], ["they", "are"]], ["place", "kitchen", "Where is my mother?", "She is in the kitchen.", "👩‍🍳", ["is", "mother"], ["she", "is"]], ["place", "market", "Where is my father?", "He is at the market.", "👨🛒", ["is", "father"], ["he", "is"]], ["place", "classroom", "Where are the students?", "They are in the classroom.", "🧑‍🎓📚", ["are", "students"], ["they", "are"]]];
+const qaItems3=qaRows3.map(r=>{const it=[r[2],'',r[4],r[3]];it.grp=r[0];it.short=r[1];it.qr=r[5];it.ar=r[6];return it});
+const qaLesson3={id:'where-q',kind:'qa',name:'Where?',sub:'Places',icon:'📍',sentences:qaItems3.map(i=>i[3]),items:qaItems3};
+qaItems3.forEach(i=>{scenes[i[3]]=i[2]});
 topicData.forEach(t=>t.kind='topic');
-lessonGroups.push(qaLesson,qaLesson2);
+lessonGroups.push(qaLesson,qaLesson2,qaLesson3);
 const allTopics=[...topicData,...lessonGroups];
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
@@ -375,7 +379,7 @@ function nextCard(n){idx=(idx+n+selected.items.length)%selected.items.length;fli
 
 /* 💬 WH-question lesson */
 function renderQA(){const item=selected.items[idx],act=$('activity');
-act.innerHTML=`<p class="muted prompt">${item.grp==='thing'?'Things 🪑':'Actions 🏃'} · Tap the card to flip it!</p><div class="flip-wrap"><button type="button" id="flash" class="flashcard${flipped?' is-flipped':''}" aria-label="Flip card"><span class="side front"><span class="art">${artFor(item[0],item[2])}</span><span class="word qw">${markRed(item[0],item.qr)}</span><span class="muted">Tap to flip ↻</span></span><span class="side back"><span class="art">${artFor(item[0],item[2])}</span><span class="word qw">${markRed(item[3],item.ar)}</span><span class="muted">Tap to turn back ↻</span></span></button></div><p class="counter prompt">${idx+1} / ${selected.items.length}</p><div class="actionrow">${button('⬅ Back','prev','pill pink')}${button('🔊 Listen','listen','pill yellow')}${button('Next ➜','next','pill green')}</div><div class="lesson-grid">${selected.items.map((x,i)=>`<button type="button" class="mini${i===idx?' on':''}" data-card="${i}" aria-label="Show ${escapeHTML(x.short)}"><span class="art">${artFor(x[0],x[2])}</span><span>${escapeHTML(x.short)}</span></button>`).join('')}</div><p class="feedback" id="flashNotice" aria-live="polite"></p>`;
+act.innerHTML=`<p class="muted prompt">${item.grp==='thing'?'Things 🪑':item.grp==='place'?'Places 📍':'Actions 🏃'} · Tap the card to flip it!</p><div class="flip-wrap"><button type="button" id="flash" class="flashcard${flipped?' is-flipped':''}" aria-label="Flip card"><span class="side front"><span class="art">${artFor(item[0],item[2])}</span><span class="word qw">${markRed(item[0],item.qr)}</span><span class="muted">Tap to flip ↻</span></span><span class="side back"><span class="art">${artFor(item[0],item[2])}</span><span class="word qw">${markRed(item[3],item.ar)}</span><span class="muted">Tap to turn back ↻</span></span></button></div><p class="counter prompt">${idx+1} / ${selected.items.length}</p><div class="actionrow">${button('⬅ Back','prev','pill pink')}${button('🔊 Listen','listen','pill yellow')}${button('Next ➜','next','pill green')}</div><div class="lesson-grid">${selected.items.map((x,i)=>`<button type="button" class="mini${i===idx?' on':''}" data-card="${i}" aria-label="Show ${escapeHTML(x.short)}"><span class="art">${artFor(x[0],x[2])}</span><span>${escapeHTML(x.short)}</span></button>`).join('')}</div><p class="feedback" id="flashNotice" aria-live="polite"></p>`;
 $('flash').onclick=()=>{flipped=!flipped;$('flash').classList.toggle('is-flipped',flipped);speak(flipped?item[3]:item[0])}}
 let ans={list:[],r:0,locked:false};
 function startAnswer(){ans.list=rand(selected.items);ans.r=0;drawAnswer()}
@@ -391,7 +395,7 @@ $('activity').innerHTML=`<div class="prompt"><p class="counter">${pk.r+1} / ${pk
 function pickPic(i,el){if(pk.locked)return;const q=pk.list[pk.r];if(pk.opts[i]===q){pk.locked=true;el.classList.add('correct');$('feedback').innerHTML=praise()+' ⭐ +1<br><b>'+markRed(q[3],q.ar)+'</b>';award(1);confetti();later(()=>speak(q[0]+' '+q[3]),700);later(()=>{pk.r++;drawPick()},3000)}else{shake(el);beep(false);$('feedback').textContent='Try again! 💛';later(()=>speak(q[3]),400)}}
 
 /* ✏️ Fill It: is / are, this / these ... */
-const subPool={thing:['this','these','that','those'],action:['he','she','you','they','i']};
+const subPool={thing:['this','these','that','those'],action:['he','she','you','they','i'],place:['he','she','they','i']};
 let fl={list:[],r:0,locked:false,cur:null};
 const blankText=c=>c.toks.map((t,i)=>i===c.ti?'blank':t).join(' ');
 function startFill(){fl.list=rand(selected.items).map(it=>({it,k:['qaux','asub','averb'][Math.floor(Math.random()*3)]}));fl.r=0;drawFill()}
